@@ -1,0 +1,837 @@
+[
+  {
+    "id": "vibecode-binary_search-28",
+    "name": "Binary Search",
+    "filename": "binary_search.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/binary_search.py",
+    "category": "Algorithms",
+    "description": "Binary Search (Iterative and Recursive Implementations) Requires a sorted array. Achieves O(log n) lookup.",
+    "code": "\"\"\"\nBinary Search (Iterative and Recursive Implementations)\nRequires a sorted array. Achieves O(log n) lookup.\n\"\"\"\n\nfrom typing import List, Optional\n\ndef binary_search_iterative(arr: List[int], target: int) -> Optional[int]:\n    \"\"\"\n    Searches for target in sorted arr using iteration.\n    Returns index of target if found, else None.\n    \"\"\"\n    low = 0\n    high = len(arr) - 1\n    \n    while low <= high:\n        # Avoid integer overflow in other languages: low + (high - low) // 2\n        mid = (low + high) // 2\n        guess = arr[mid]\n        \n        if guess == target:\n            return mid\n        elif guess < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n            \n    return None\n\n\ndef binary_search_recursive(arr: List[int], target: int, low: int, high: int) -> Optional[int]:\n    \"\"\"Searches for target in sorted arr using recursion.\"\"\"\n    if low > high:\n        return None\n        \n    mid = (low + high) // 2\n    if arr[mid] == target:\n        return mid\n    elif arr[mid] < target:\n        return binary_search_recursive(arr, target, mid + 1, high)\n    else:\n        return binary_search_recursive(arr, target, low, mid - 1)\n\n\nif __name__ == \"__main__\":\n    sorted_data = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\n    targets = [23, 100, 2, 91]\n    \n    print(\"=\" * 48)\n    print(\"Binary Search Demonstration\")\n    print(f\"Data: {sorted_data}\")\n    print(\"=\" * 48)\n    \n    for t in targets:\n        idx_iter = binary_search_iterative(sorted_data, t)\n        idx_rec = binary_search_recursive(sorted_data, t, 0, len(sorted_data) - 1)\n        print(f\"Target: {t:3d} -> Found at Index: {str(idx_iter):4s} (Recursive matches: {idx_iter == idx_rec})\")\n",
+    "lines": 58,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "binary_search_iterative",
+      "binary_search_recursive"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-bubble_sort-29",
+    "name": "Bubble Sort",
+    "filename": "bubble_sort.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/bubble_sort.py",
+    "category": "Algorithms",
+    "description": "Bubble Sort Algorithm with Early-Exit Optimization Demonstrates adjacent pairwise swapping and in-place sorting.",
+    "code": "\"\"\"\nBubble Sort Algorithm with Early-Exit Optimization\nDemonstrates adjacent pairwise swapping and in-place sorting.\n\"\"\"\n\nfrom typing import List, Tuple\n\ndef bubble_sort(arr: List[int]) -> Tuple[List[int], int, int]:\n    \"\"\"\n    Sorts a list in-place in ascending order using Bubble Sort.\n    \n    Returns:\n        Tuple of (sorted_list, comparisons_count, swaps_count)\n    \"\"\"\n    n = len(arr)\n    # Work on a copy so the original input is preserved\n    data = arr.copy()\n    comparisons = 0\n    swaps = 0\n    \n    for i in range(n):\n        swapped = False\n        # Last i elements are already in place\n        for j in range(0, n - i - 1):\n            comparisons += 1\n            if data[j] > data[j + 1]:\n                # Swap adjacent elements\n                data[j], data[j + 1] = data[j + 1], data[j]\n                swaps += 1\n                swapped = True\n        \n        # If no two elements were swapped in this pass, the array is already sorted\n        if not swapped:\n            break\n            \n    return data, comparisons, swaps\n\n\nif __name__ == \"__main__\":\n    sample = [64, 34, 25, 12, 22, 11, 90]\n    print(\"=\" * 48)\n    print(\"Bubble Sort Demonstration\")\n    print(\"=\" * 48)\n    print(f\"Original Array:    {sample}\")\n    \n    sorted_arr, comps, swaps = bubble_sort(sample)\n    print(f\"Sorted Array:      {sorted_arr}\")\n    print(f\"Total Comparisons: {comps}\")\n    print(f\"Total Swaps:       {swaps}\")\n    \n    # Test best-case O(n) with already-sorted data\n    sorted_sample = [1, 2, 3, 4, 5, 6, 7]\n    _, best_comps, best_swaps = bubble_sort(sorted_sample)\n    print(f\"\\nBest-Case (Already Sorted): {sorted_sample}\")\n    print(f\"Optimized Comparisons: {best_comps} (stopped after 1 pass!)\")\n",
+    "lines": 56,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "bubble_sort"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-insertion_sort-30",
+    "name": "Insertion Sort",
+    "filename": "insertion_sort.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/insertion_sort.py",
+    "category": "Algorithms",
+    "description": "Insertion Sort Algorithm Builds a sorted array one element at a time via backward shifting.",
+    "code": "\"\"\"\nInsertion Sort Algorithm\nBuilds a sorted array one element at a time via backward shifting.\n\"\"\"\n\nfrom typing import List, Tuple\n\ndef insertion_sort(arr: List[int]) -> Tuple[List[int], int, int]:\n    \"\"\"\n    Sorts a list using insertion sort.\n    Shifts greater elements to the right to make room for key.\n    \n    Returns:\n        Tuple of (sorted_list, comparisons, shifts)\n    \"\"\"\n    data = arr.copy()\n    comparisons = 0\n    shifts = 0\n    \n    for i in range(1, len(data)):\n        key = data[i]\n        j = i - 1\n        \n        # Move elements of data[0..i-1] that are greater than key\n        # to one position ahead of their current position\n        while j >= 0:\n            comparisons += 1\n            if data[j] > key:\n                data[j + 1] = data[j]\n                shifts += 1\n                j -= 1\n            else:\n                break\n        \n        data[j + 1] = key\n        \n    return data, comparisons, shifts\n\n\nif __name__ == \"__main__\":\n    test_list = [12, 11, 13, 5, 6]\n    print(\"=\" * 48)\n    print(\"Insertion Sort Demonstration\")\n    print(\"=\" * 48)\n    print(f\"Input:   {test_list}\")\n    result, comp, shifts = insertion_sort(test_list)\n    print(f\"Output:  {result}\")\n    print(f\"Comparisons: {comp}, Shifts: {shifts}\")\n",
+    "lines": 49,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "insertion_sort"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-merge_sort-31",
+    "name": "Merge Sort",
+    "filename": "merge_sort.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/merge_sort.py",
+    "category": "Algorithms",
+    "description": "Merge Sort Algorithm Recursive divide-and-conquer implementation with detailed merge tracing.",
+    "code": "\"\"\"\nMerge Sort Algorithm\nRecursive divide-and-conquer implementation with detailed merge tracing.\n\"\"\"\n\nfrom typing import List\n\ndef merge_sort(arr: List[int]) -> List[int]:\n    \"\"\"\n    Sorts a list in ascending order using Merge Sort.\n    Time Complexity: O(n log n) in all cases.\n    Space Complexity: O(n) for auxiliary merge buffers.\n    \"\"\"\n    if len(arr) <= 1:\n        return arr\n        \n    mid = len(arr) // 2\n    left_half = merge_sort(arr[:mid])\n    right_half = merge_sort(arr[mid:])\n    \n    return _merge(left_half, right_half)\n\n\ndef _merge(left: List[int], right: List[int]) -> List[int]:\n    \"\"\"Merges two sorted lists into one sorted list using two pointers.\"\"\"\n    merged = []\n    i = j = 0\n    \n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n            \n    # Append any remaining elements\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged\n\n\nif __name__ == \"__main__\":\n    sample = [38, 27, 43, 3, 9, 82, 10]\n    print(\"=\" * 48)\n    print(\"Merge Sort Demonstration\")\n    print(\"=\" * 48)\n    print(f\"Unsorted: {sample}\")\n    sorted_res = merge_sort(sample)\n    print(f\"Sorted:   {sorted_res}\")\n",
+    "lines": 51,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "merge_sort",
+      "_merge"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": true
+  },
+  {
+    "id": "vibecode-quick_sort-32",
+    "name": "Quick Sort",
+    "filename": "quick_sort.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/quick_sort.py",
+    "category": "Algorithms",
+    "description": "Quick Sort Algorithm In-place partition implementation with Lomuto scheme.",
+    "code": "\"\"\"\nQuick Sort Algorithm\nIn-place partition implementation with Lomuto scheme.\n\"\"\"\n\nfrom typing import List\n\ndef quick_sort(arr: List[int]) -> List[int]:\n    \"\"\"Wrapper function that sorts array in-place and returns it.\"\"\"\n    data = arr.copy()\n    _quick_sort_helper(data, 0, len(data) - 1)\n    return data\n\ndef _quick_sort_helper(arr: List[int], low: int, high: int) -> None:\n    if low < high:\n        # Partition index\n        pi = _partition(arr, low, high)\n        \n        # Recursively sort elements before and after partition\n        _quick_sort_helper(arr, low, pi - 1)\n        _quick_sort_helper(arr, pi + 1, high)\n\ndef _partition(arr: List[int], low: int, high: int) -> int:\n    \"\"\"\n    Lomuto partition scheme:\n    Picks the last element as pivot, places pivot in correct position,\n    and places smaller elements to left, greater to right.\n    \"\"\"\n    pivot = arr[high]\n    i = low - 1  # Index of smaller element\n    \n    for j in range(low, high):\n        if arr[j] <= pivot:\n            i += 1\n            arr[i], arr[j] = arr[j], arr[i]\n            \n    # Place pivot after the smaller elements\n    arr[i + 1], arr[high] = arr[high], arr[i + 1]\n    return i + 1\n\n\nif __name__ == \"__main__\":\n    nums = [10, 80, 30, 90, 40, 50, 70]\n    print(\"Quick Sort Run:\")\n    print(f\"Original: {nums}\")\n    print(f\"Sorted:   {quick_sort(nums)}\")\n",
+    "lines": 47,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "quick_sort",
+      "_quick_sort_helper",
+      "_partition"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-selection_sort-33",
+    "name": "Selection Sort",
+    "filename": "selection_sort.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/01_algorithms/selection_sort.py",
+    "category": "Algorithms",
+    "description": "Selection Sort Algorithm Finds the minimum element from the unsorted segment and moves it to the front.",
+    "code": "\"\"\"\nSelection Sort Algorithm\nFinds the minimum element from the unsorted segment and moves it to the front.\n\"\"\"\n\nfrom typing import List, Tuple\n\ndef selection_sort(arr: List[int]) -> Tuple[List[int], int, int]:\n    \"\"\"\n    Sorts a list using Selection Sort.\n    Guarantees at most n swaps, useful when memory write costs are high.\n    \"\"\"\n    data = arr.copy()\n    n = len(data)\n    comparisons = 0\n    swaps = 0\n    \n    for i in range(n):\n        min_idx = i\n        for j in range(i + 1, n):\n            comparisons += 1\n            if data[j] < data[min_idx]:\n                min_idx = j\n                \n        # Swap the found minimum element with the first element of unsorted sublist\n        if min_idx != i:\n            data[i], data[min_idx] = data[min_idx], data[i]\n            swaps += 1\n            \n    return data, comparisons, swaps\n\n\nif __name__ == \"__main__\":\n    nums = [64, 25, 12, 22, 11]\n    print(\"Selection Sort Run:\")\n    print(f\"Before: {nums}\")\n    sorted_nums, c, s = selection_sort(nums)\n    print(f\"After:  {sorted_nums}\")\n    print(f\"Comparisons: {c}, Swaps: {s}\")\n",
+    "lines": 40,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "selection_sort"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "algorithms",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-binary_search_tree-34",
+    "name": "Binary Search Tree",
+    "filename": "binary_search_tree.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/02_data_structures/binary_search_tree.py",
+    "category": "Data Structures",
+    "description": "Binary Search Tree (BST) Implementation Supports insertion, search, and In-Order, Pre-Order, and Post-Order traversals.",
+    "code": "\"\"\"\nBinary Search Tree (BST) Implementation\nSupports insertion, search, and In-Order, Pre-Order, and Post-Order traversals.\n\"\"\"\n\nfrom typing import Optional, List\n\nclass TreeNode:\n    def __init__(self, val: int) -> None:\n        self.val: int = val\n        self.left: Optional['TreeNode'] = None\n        self.right: Optional['TreeNode'] = None\n        \n    def __repr__(self) -> str:\n        return f\"TreeNode({self.val})\"\n\n\nclass BinarySearchTree:\n    \"\"\"Binary Search Tree with recursive operations.\"\"\"\n    \n    def __init__(self) -> None:\n        self.root: Optional[TreeNode] = None\n        \n    def insert(self, val: int) -> None:\n        \"\"\"Insert value according to BST property.\"\"\"\n        if not self.root:\n            self.root = TreeNode(val)\n        else:\n            self._insert_recursive(self.root, val)\n            \n    def _insert_recursive(self, node: TreeNode, val: int) -> None:\n        if val < node.val:\n            if node.left is None:\n                node.left = TreeNode(val)\n            else:\n                self._insert_recursive(node.left, val)\n        elif val > node.val:\n            if node.right is None:\n                node.right = TreeNode(val)\n            else:\n                self._insert_recursive(node.right, val)\n        # Equal values are ignored to maintain unique set\n        \n    def search(self, val: int) -> bool:\n        \"\"\"Search for a value in O(log n) average time.\"\"\"\n        curr = self.root\n        while curr:\n            if val == curr.val:\n                return True\n            elif val < curr.val:\n                curr = curr.left\n            else:\n                curr = curr.right\n        return False\n        \n    def in_order_traversal(self) -> List[int]:\n        \"\"\"Left -> Root -> Right traversal produces sorted list.\"\"\"\n        result: List[int] = []\n        def _in_order(node: Optional[TreeNode]):\n            if node:\n                _in_order(node.left)\n                result.append(node.val)\n                _in_order(node.right)\n        _in_order(self.root)\n        return result\n        \n    def height(self) -> int:\n        \"\"\"Returns the max depth of the tree.\"\"\"\n        def _height(node: Optional[TreeNode]) -> int:\n            if not node:\n                return 0\n            return 1 + max(_height(node.left), _height(node.right))\n        return _height(self.root)\n\n\nif __name__ == \"__main__\":\n    bst = BinarySearchTree()\n    values = [50, 30, 70, 20, 40, 60, 80]\n    print(f\"Inserting into BST: {values}\")\n    for v in values:\n        bst.insert(v)\n        \n    print(f\"In-Order (Sorted): {bst.in_order_traversal()}\")\n    print(f\"Tree Height:       {bst.height()}\")\n    print(f\"Search for 40:     {bst.search(40)} (Expected: True)\")\n    print(f\"Search for 99:     {bst.search(99)} (Expected: False)\")\n",
+    "lines": 87,
+    "imports": [
+      "typing"
+    ],
+    "functions": [],
+    "classes": [
+      "TreeNode",
+      "BinarySearchTree"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "data-structures",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": true
+  },
+  {
+    "id": "vibecode-hash_map-35",
+    "name": "Hash Map",
+    "filename": "hash_map.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/02_data_structures/hash_map.py",
+    "category": "Data Structures",
+    "description": "Hash Map from Scratch with Chaining Collision Resolution Demonstrates hash codes, bucket indexing, and key-value pair chaining.",
+    "code": "\"\"\"\nHash Map from Scratch with Chaining Collision Resolution\nDemonstrates hash codes, bucket indexing, and key-value pair chaining.\n\"\"\"\n\nfrom typing import Any, List, Optional, Tuple\n\nclass HashEntry:\n    def __init__(self, key: str, value: Any) -> None:\n        self.key: str = key\n        self.value: Any = value\n        self.next: Optional['HashEntry'] = None\n        \n    def __repr__(self) -> str:\n        return f\"{self.key}: {self.value}\"\n\n\nclass SimpleHashMap:\n    \"\"\"Custom Hash Map with separate chaining.\"\"\"\n    \n    def __init__(self, capacity: int = 8) -> None:\n        self.capacity: int = capacity\n        self.size: int = 0\n        self.buckets: List[Optional[HashEntry]] = [None] * capacity\n        \n    def _hash(self, key: str) -> int:\n        \"\"\"Computes bucket index using polynomial rolling hash.\"\"\"\n        hash_val = 0\n        prime = 31\n        for char in str(key):\n            hash_val = (hash_val * prime + ord(char)) % self.capacity\n        return hash_val\n        \n    def put(self, key: str, value: Any) -> None:\n        \"\"\"Insert or update a key-value pair.\"\"\"\n        index = self._hash(key)\n        head = self.buckets[index]\n        \n        # Check if key already exists in bucket chain\n        curr = head\n        while curr:\n            if curr.key == key:\n                curr.value = value\n                return\n            curr = curr.next\n            \n        # Insert new entry at the head of the bucket\n        new_entry = HashEntry(key, value)\n        new_entry.next = head\n        self.buckets[index] = new_entry\n        self.size += 1\n        \n    def get(self, key: str) -> Optional[Any]:\n        \"\"\"Retrieve value by key. O(1) average time.\"\"\"\n        index = self._hash(key)\n        curr = self.buckets[index]\n        while curr:\n            if curr.key == key:\n                return curr.value\n            curr = curr.next\n        return None\n        \n    def remove(self, key: str) -> bool:\n        \"\"\"Removes key. Returns True if removed.\"\"\"\n        index = self._hash(key)\n        curr = self.buckets[index]\n        prev: Optional[HashEntry] = None\n        \n        while curr:\n            if curr.key == key:\n                if prev is None:\n                    self.buckets[index] = curr.next\n                else:\n                    prev.next = curr.next\n                self.size -= 1\n                return True\n            prev = curr\n            curr = curr.next\n        return False\n        \n    def print_distribution(self) -> None:\n        \"\"\"Visualizes the bucket chains.\"\"\"\n        print(f\"Hash Map (Capacity: {self.capacity}, Total Items: {self.size}):\")\n        for i, head in enumerate(self.buckets):\n            chain = []\n            curr = head\n            while curr:\n                chain.append(f\"[{curr.key} -> {curr.value}]\")\n                curr = curr.next\n            chain_str = \" -> \".join(chain) if chain else \"(empty)\"\n            print(f\"  Bucket {i:2d}: {chain_str}\")\n\n\nif __name__ == \"__main__\":\n    hm = SimpleHashMap(capacity=5)\n    sample_data = [\n        (\"apple\", 150),\n        (\"banana\", 200),\n        (\"orange\", 80),\n        (\"grape\", 320),\n        (\"kiwi\", 45),\n        (\"melon\", 90),\n    ]\n    for k, v in sample_data:\n        hm.put(k, v)\n        \n    hm.print_distribution()\n    print(f\"\\nLookup 'banana': {hm.get('banana')}\")\n    print(f\"Lookup 'mango':  {hm.get('mango')}\")\n",
+    "lines": 110,
+    "imports": [
+      "typing"
+    ],
+    "functions": [],
+    "classes": [
+      "HashEntry",
+      "SimpleHashMap"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "data-structures",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": true
+  },
+  {
+    "id": "vibecode-queue-36",
+    "name": "Queue",
+    "filename": "queue.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/02_data_structures/queue.py",
+    "category": "Data Structures",
+    "description": "Queue Data Structure (FIFO) & Job Processing Simulator Utilizes collections.deque for true O(1) double-ended operations.",
+    "code": "\"\"\"\nQueue Data Structure (FIFO) & Job Processing Simulator\nUtilizes collections.deque for true O(1) double-ended operations.\n\"\"\"\n\nfrom collections import deque\nfrom typing import Generic, TypeVar, Optional, List\n\nT = TypeVar(\"T\")\n\nclass Queue(Generic[T]):\n    \"\"\"FIFO Queue implemented via collections.deque for O(1) pops.\"\"\"\n    \n    def __init__(self) -> None:\n        self._items: deque[T] = deque()\n        \n    def enqueue(self, item: T) -> None:\n        \"\"\"Insert element at the back of the queue. O(1).\"\"\"\n        self._items.append(item)\n        \n    def dequeue(self) -> T:\n        \"\"\"Remove and return the front element. O(1).\"\"\"\n        if self.is_empty():\n            raise IndexError(\"dequeue from empty queue\")\n        return self._items.popleft()\n        \n    def front(self) -> Optional[T]:\n        \"\"\"Inspect front element without removal.\"\"\"\n        if self.is_empty():\n            return None\n        return self._items[0]\n        \n    def is_empty(self) -> bool:\n        return len(self._items) == 0\n        \n    def size(self) -> int:\n        return len(self._items)\n        \n    def to_list(self) -> List[T]:\n        return list(self._items)\n\n\ndef simulate_task_scheduler(tasks: List[str], time_slices: int = 1) -> None:\n    \"\"\"Demonstrates queue in an OS-style round-robin task scheduler.\"\"\"\n    q = Queue[str]()\n    for t in tasks:\n        q.enqueue(t)\n        \n    step = 1\n    print(f\"Starting scheduler with {q.size()} tasks...\")\n    while not q.is_empty() and step <= 6:\n        current = q.dequeue()\n        print(f\"Step {step}: Processing '{current}'\")\n        # Simulating partial completion: tasks that still need work re-queue\n        if \"heavy\" in current:\n            current = current.replace(\"heavy\", \"done\")\n            q.enqueue(current)\n            print(f\"        Task re-queued: '{current}'\")\n        step += 1\n\n\nif __name__ == \"__main__\":\n    q = Queue[str]()\n    for customer in [\"Alice\", \"Bob\", \"Charlie\", \"Diana\"]:\n        q.enqueue(customer)\n        print(f\"Enqueued: {customer} (Queue: {q.to_list()})\")\n        \n    print(f\"Front of line: {q.front()}\")\n    print(f\"Served: {q.dequeue()}\")\n    print(f\"Served: {q.dequeue()}\")\n    print(f\"Remaining in line: {q.to_list()}\")\n    \n    print(\"\\nScheduler Simulation:\")\n    simulate_task_scheduler([\"task_1\", \"heavy_task_2\", \"task_3\"])\n",
+    "lines": 75,
+    "imports": [
+      "collections",
+      "typing"
+    ],
+    "functions": [
+      "simulate_task_scheduler"
+    ],
+    "classes": [
+      "Queue"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "data-structures",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-singly_linked_list-37",
+    "name": "Singly Linked List",
+    "filename": "singly_linked_list.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/02_data_structures/singly_linked_list.py",
+    "category": "Data Structures",
+    "description": "Singly Linked List Implementation & Floyd's Cycle Detection Node-based dynamic data structure demonstrating pointer manipulation.",
+    "code": "\"\"\"\nSingly Linked List Implementation & Floyd's Cycle Detection\nNode-based dynamic data structure demonstrating pointer manipulation.\n\"\"\"\n\nfrom typing import Optional, Any, List\n\nclass Node:\n    \"\"\"Represents an individual node in the linked list.\"\"\"\n    def __init__(self, data: Any) -> None:\n        self.data: Any = data\n        self.next: Optional['Node'] = None\n        \n    def __repr__(self) -> str:\n        return f\"Node({self.data})\"\n\n\nclass SinglyLinkedList:\n    \"\"\"Singly Linked List with pointer operations.\"\"\"\n    \n    def __init__(self) -> None:\n        self.head: Optional[Node] = None\n        self._size: int = 0\n        \n    def append(self, data: Any) -> None:\n        \"\"\"Append to end of list. O(n) traversal.\"\"\"\n        new_node = Node(data)\n        if not self.head:\n            self.head = new_node\n        else:\n            curr = self.head\n            while curr.next:\n                curr = curr.next\n            curr.next = new_node\n        self._size += 1\n        \n    def prepend(self, data: Any) -> None:\n        \"\"\"Add node to the front. O(1).\"\"\"\n        new_node = Node(data)\n        new_node.next = self.head\n        self.head = new_node\n        self._size += 1\n        \n    def delete(self, key: Any) -> bool:\n        \"\"\"Deletes first node containing key. Returns True if deleted.\"\"\"\n        curr = self.head\n        prev: Optional[Node] = None\n        \n        while curr:\n            if curr.data == key:\n                if prev is None:\n                    self.head = curr.next\n                else:\n                    prev.next = curr.next\n                self._size -= 1\n                return True\n            prev = curr\n            curr = curr.next\n        return False\n        \n    def reverse(self) -> None:\n        \"\"\"Reverses linked list in-place by redirecting pointers. O(n) time, O(1) space.\"\"\"\n        prev = None\n        curr = self.head\n        while curr:\n            next_node = curr.next\n            curr.next = prev\n            prev = curr\n            curr = next_node\n        self.head = prev\n        \n    def to_list(self) -> List[Any]:\n        items = []\n        curr = self.head\n        while curr:\n            items.append(curr.data)\n            curr = curr.next\n        return items\n        \n    def __str__(self) -> str:\n        return \" -> \".join(map(str, self.to_list())) + \" -> None\"\n\n\ndef has_cycle(head: Optional[Node]) -> bool:\n    \"\"\"\n    Floyd's Tortoise and Hare Cycle-Finding Algorithm.\n    Uses two pointers moving at different speeds (1x vs 2x).\n    Time: O(n), Space: O(1).\n    \"\"\"\n    slow = head\n    fast = head\n    \n    while fast and fast.next:\n        slow = slow.next          # 1 step\n        fast = fast.next.next     # 2 steps\n        if slow == fast:\n            return True\n            \n    return False\n\n\nif __name__ == \"__main__\":\n    ll = SinglyLinkedList()\n    for val in [10, 20, 30, 40]:\n        ll.append(val)\n    print(f\"Initial List:   {ll}\")\n    \n    ll.prepend(5)\n    print(f\"After Prepend:  {ll}\")\n    \n    ll.delete(20)\n    print(f\"After Del(20):  {ll}\")\n    \n    ll.reverse()\n    print(f\"After Reverse:  {ll}\")\n    \n    # Cycle test\n    print(f\"Has cycle (clean list): {has_cycle(ll.head)}\")\n",
+    "lines": 119,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "has_cycle"
+    ],
+    "classes": [
+      "Node",
+      "SinglyLinkedList"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "data-structures",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-stack-38",
+    "name": "Stack",
+    "filename": "stack.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/02_data_structures/stack.py",
+    "category": "Data Structures",
+    "description": "Stack Data Structure (LIFO) & Bracket Matching Application Demonstrates custom Stack implementation with type hints and error handling.",
+    "code": "\"\"\"\nStack Data Structure (LIFO) & Bracket Matching Application\nDemonstrates custom Stack implementation with type hints and error handling.\n\"\"\"\n\nfrom typing import Generic, TypeVar, List, Optional\n\nT = TypeVar(\"T\")\n\nclass Stack(Generic[T]):\n    \"\"\"A generic Last-In-First-Out (LIFO) Stack data structure.\"\"\"\n    \n    def __init__(self) -> None:\n        self._items: List[T] = []\n        \n    def push(self, item: T) -> None:\n        \"\"\"Push an element onto the top of the stack. O(1) amortized.\"\"\"\n        self._items.append(item)\n        \n    def pop(self) -> T:\n        \"\"\"Remove and return the top element. Raises IndexError if empty.\"\"\"\n        if self.is_empty():\n            raise IndexError(\"pop from empty stack\")\n        return self._items.pop()\n        \n    def peek(self) -> Optional[T]:\n        \"\"\"Return the top element without removing it.\"\"\"\n        if self.is_empty():\n            return None\n        return self._items[-1]\n        \n    def is_empty(self) -> bool:\n        \"\"\"Return True if stack has no items.\"\"\"\n        return len(self._items) == 0\n        \n    def size(self) -> int:\n        \"\"\"Return the count of items in the stack.\"\"\"\n        return len(self._items)\n        \n    def __repr__(self) -> str:\n        return f\"Stack(top={self.peek()}, size={self.size()})\"\n\n\ndef is_balanced_parentheses(expression: str) -> bool:\n    \"\"\"\n    Validates whether grouping symbols (), [], {} are properly balanced.\n    Real-world compiler/parser application using a Stack.\n    \"\"\"\n    stack = Stack[str]()\n    matching = {\")\": \"(\", \"}\": \"{\", \"]\": \"[\"}\n    \n    for char in expression:\n        if char in \"({[\":\n            stack.push(char)\n        elif char in \")}]\":\n            if stack.is_empty() or stack.pop() != matching[char]:\n                return False\n                \n    return stack.is_empty()\n\n\nif __name__ == \"__main__\":\n    print(\"=\" * 48)\n    print(\"Stack Operations Test:\")\n    print(\"=\" * 48)\n    s = Stack[int]()\n    for val in [10, 20, 30]:\n        s.push(val)\n        print(f\"Pushed {val} -> {s}\")\n        \n    print(f\"Peek top: {s.peek()}\")\n    print(f\"Popped: {s.pop()}\")\n    print(f\"Stack now: {s}\")\n    \n    print(\"\\nBalanced Parentheses Test:\")\n    test_cases = [\n        (\"print(sum([x * 2 for x in {1, 2, 3}]))\", True),\n        (\"def func(): return {item[0]: (x + y)}\", True),\n        (\"([)]\", False),\n        (\"(((\", False),\n    ]\n    for expr, expected in test_cases:\n        res = is_balanced_parentheses(expr)\n        status = \"PASS\" if res == expected else \"FAIL\"\n        print(f\"[{status}] '{expr}' -> Balanced? {res}\")\n",
+    "lines": 86,
+    "imports": [
+      "typing"
+    ],
+    "functions": [
+      "is_balanced_parentheses"
+    ],
+    "classes": [
+      "Stack"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "data-structures",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-hangman-39",
+    "name": "Hangman",
+    "filename": "hangman.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/03_games/hangman.py",
+    "category": "Games",
+    "description": "Classic Hangman Game with ASCII Gallows Art Demonstrates sets, string masks, and multi-line character art rendering.",
+    "code": "\"\"\"\nClassic Hangman Game with ASCII Gallows Art\nDemonstrates sets, string masks, and multi-line character art rendering.\n\"\"\"\n\nimport random\nfrom typing import List, Set\n\nSTAGES = [\n    \"\"\"\n       +---+\n       |   |\n           |\n           |\n           |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n           |\n           |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n       |   |\n           |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n      /|   |\n           |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n      /|\\\\  |\n           |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n      /|\\\\  |\n      /    |\n           |\n    =========\"\"\",\n    \"\"\"\n       +---+\n       |   |\n       O   |\n      /|\\\\  |\n      / \\\\  |\n           |\n    =========\"\"\",\n]\n\nWORDS = [\"PYTHON\", \"ALGORITHM\", \"VARIABLE\", \"FUNCTION\", \"RECURSION\", \"COMPILER\", \"TERMINAL\"]\n\ndef play_hangman(secret_word: str = \"\") -> None:\n    if not secret_word:\n        secret_word = random.choice(WORDS)\n        \n    secret_word = secret_word.upper()\n    guessed_letters: Set[str] = set()\n    errors = 0\n    max_errors = len(STAGES) - 1\n    \n    print(\"=\" * 44)\n    print(\"🎮  WELCOME TO PYTHON HANGMAN  🎮\")\n    print(\"=\" * 44)\n    \n    while errors < max_errors:\n        print(STAGES[errors])\n        \n        # Build masked word: e.g. \"P _ T H _ N\"\n        display = [ch if ch in guessed_letters else \"_\" for ch in secret_word]\n        print(f\"\\nWord: {' '.join(display)}\")\n        print(f\"Guessed: {', '.join(sorted(guessed_letters)) if guessed_letters else 'None'}\")\n        print(f\"Remaining strikes: {max_errors - errors}\\n\")\n        \n        if all(ch in guessed_letters for ch in secret_word):\n            print(\"🌟 VICTORY! You guessed the word correctly! 🌟\")\n            print(f\"The secret word was indeed: {secret_word}\")\n            return\n            \n        guess = input(\"Enter a letter: \").strip().upper()\n        \n        if not guess.isalpha() or len(guess) != 1:\n            print(\"⚠️ Please enter a single alphabetical character.\")\n            continue\n            \n        if guess in guessed_letters:\n            print(f\"⚠️ You already guessed '{guess}'. Try another.\")\n            continue\n            \n        guessed_letters.add(guess)\n        \n        if guess not in secret_word:\n            errors += 1\n            print(f\"❌ '{guess}' is not in the word!\")\n        else:\n            print(f\"✅ Great guess! '{guess}' is in the word!\")\n            \n    print(STAGES[errors])\n    print(\"💀 GAME OVER! You were hanged.\")\n    print(f\"The secret word was: {secret_word}\")\n\n\nif __name__ == \"__main__\":\n    play_hangman(secret_word=\"FUNCTION\")\n",
+    "lines": 122,
+    "imports": [
+      "random",
+      "typing"
+    ],
+    "functions": [
+      "play_hangman"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "games",
+      "interactive",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-number_guessing_game-40",
+    "name": "Number Guessing Game",
+    "filename": "number_guessing_game.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/03_games/number_guessing_game.py",
+    "category": "Games",
+    "description": "Number Guessing Game with Binary Search Strategy Hints Demonstrates interactive console loops, input handling, and math heuristics.",
+    "code": "\"\"\"\nNumber Guessing Game with Binary Search Strategy Hints\nDemonstrates interactive console loops, input handling, and math heuristics.\n\"\"\"\n\nimport random\nimport math\n\ndef calculate_max_optimal_attempts(low: int, high: int) -> int:\n    \"\"\"Calculates theoretical binary search bound: ceil(log2(N)).\"\"\"\n    range_size = high - low + 1\n    return math.ceil(math.log2(range_size))\n\ndef play_game(low: int = 1, high: int = 100, max_attempts: int = 7) -> None:\n    secret = random.randint(low, high)\n    optimal = calculate_max_optimal_attempts(low, high)\n    \n    print(\"=\" * 52)\n    print(\"🎯  THE PYTHON NUMBER GUESSING ARENA  🎯\")\n    print(\"=\" * 52)\n    print(f\"I have selected a secret integer between {low} and {high}.\")\n    print(f\"Theoretical optimal guesses (Binary Search): {optimal}\")\n    print(f\"You have {max_attempts} attempts. Good luck!\\n\")\n    \n    curr_low = low\n    curr_high = high\n    attempts_used = 0\n    \n    while attempts_used < max_attempts:\n        remaining = max_attempts - attempts_used\n        prompt = f\"[Attempt {attempts_used + 1}/{max_attempts}] Guess a number ({curr_low} - {curr_high}): \"\n        \n        try:\n            raw = input(prompt).strip()\n            guess = int(raw)\n        except (ValueError, EOFError):\n            print(\"⚠️  Invalid input! Please enter a whole integer.\")\n            continue\n            \n        if guess < low or guess > high:\n            print(f\"⚠️  Please stay within the boundaries: {low} to {high}.\")\n            continue\n            \n        attempts_used += 1\n        \n        if guess == secret:\n            print(\"\\n🎉 BINGO! YOU WON! 🎉\")\n            print(f\"You cracked the secret number {secret} in {attempts_used} attempts!\")\n            return\n        elif guess < secret:\n            print(f\"📈 TOO LOW! The secret number is greater than {guess}.\")\n            curr_low = max(curr_low, guess + 1)\n        else:\n            print(f\"📉 TOO HIGH! The secret number is less than {guess}.\")\n            curr_high = min(curr_high, guess - 1)\n            \n        # Give algorithmic hint\n        mid = (curr_low + curr_high) // 2\n        print(f\"   💡 Binary Search Hint: The optimal next guess is {mid}.\\n\")\n        \n    print(\"=\" * 52)\n    print(f\"💀 GAME OVER! You ran out of attempts.\")\n    print(f\"The secret number was: {secret}\")\n    print(\"=\" * 52)\n\n\nif __name__ == \"__main__\":\n    play_game()\n",
+    "lines": 69,
+    "imports": [
+      "random",
+      "math"
+    ],
+    "functions": [
+      "calculate_max_optimal_attempts",
+      "play_game"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "games",
+      "interactive",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-rock_paper_scissors-41",
+    "name": "Rock Paper Scissors",
+    "filename": "rock_paper_scissors.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/03_games/rock_paper_scissors.py",
+    "category": "Games",
+    "description": "Rock Paper Scissors Lizard Spock Demonstrates clean rule graphs, win-matrix lookups, and computer tracking.",
+    "code": "\"\"\"\nRock Paper Scissors Lizard Spock\nDemonstrates clean rule graphs, win-matrix lookups, and computer tracking.\n\"\"\"\n\nimport random\nfrom typing import Dict, List, Tuple\n\nRULES: Dict[str, Dict[str, str]] = {\n    \"scissors\": {\"paper\": \"cuts\", \"lizard\": \"decapitates\"},\n    \"paper\":    {\"rock\": \"covers\", \"spock\": \"disproves\"},\n    \"rock\":     {\"lizard\": \"crushes\", \"scissors\": \"crushes\"},\n    \"lizard\":   {\"spock\": \"poisons\", \"paper\": \"eats\"},\n    \"spock\":    {\"scissors\": \"smashes\", \"rock\": \"vaporizes\"},\n}\n\nCHOICES = list(RULES.keys())\n\ndef determine_round_result(p1: str, p2: str) -> Tuple[str, str]:\n    \"\"\"\n    Evaluates winner between two choices.\n    Returns: ('p1'|'p2'|'tie', narrative_explanation)\n    \"\"\"\n    if p1 == p2:\n        return \"tie\", f\"Both picked {p1.capitalize()}. It's a draw!\"\n        \n    if p2 in RULES[p1]:\n        action = RULES[p1][p2]\n        return \"p1\", f\"{p1.capitalize()} {action} {p2}!\"\n        \n    action = RULES[p2][p1]\n    return \"p2\", f\"{p2.capitalize()} {action} {p1}!\"\n\n\nif __name__ == \"__main__\":\n    print(\"=\" * 48)\n    print(\"🖖 Rock Paper Scissors Lizard Spock 🖖\")\n    print(\"=\" * 48)\n    user_pick = \"spock\"\n    comp_pick = \"rock\"\n    \n    result, story = determine_round_result(user_pick, comp_pick)\n    print(f\"Player: {user_pick} | CPU: {comp_pick}\")\n    print(f\"Result: {story}\")\n",
+    "lines": 45,
+    "imports": [
+      "random",
+      "typing"
+    ],
+    "functions": [
+      "determine_round_result"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "games",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-text_adventure_rpg-42",
+    "name": "Text Adventure Rpg",
+    "filename": "text_adventure_rpg.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/03_games/text_adventure_rpg.py",
+    "category": "Games",
+    "description": "The Dungeon of Recursion - Text-Based RPG Demonstrates OOP class hierarchies, graph-based room navigation, and combat mechanics.",
+    "code": "\"\"\"\nThe Dungeon of Recursion - Text-Based RPG\nDemonstrates OOP class hierarchies, graph-based room navigation, and combat mechanics.\n\"\"\"\n\nfrom typing import Dict, List, Optional\nimport random\n\nclass Player:\n    def __init__(self, name: str) -> None:\n        self.name: str = name\n        self.hp: int = 100\n        self.max_hp: int = 100\n        self.attack_power: int = 18\n        self.inventory: List[str] = [\"Torch\", \"Health Potion\"]\n        self.gold: int = 10\n        \n    def is_alive(self) -> bool:\n        return self.hp > 0\n\n\nclass Room:\n    def __init__(self, name: str, description: str) -> None:\n        self.name: str = name\n        self.description: str = description\n        self.exits: Dict[str, 'Room'] = {}\n        self.items: List[str] = []\n        self.enemy: Optional[str] = None\n        self.enemy_hp: int = 0\n        \n    def link_exit(self, direction: str, destination: 'Room') -> None:\n        self.exits[direction] = destination\n\n\ndef build_world() -> Room:\n    entrance = Room(\"Stone Crypt Entrance\", \"A damp torchlit entrance with moss-covered stone pillars.\")\n    hallway = Room(\"Hall of Arrays\", \"A long corridor lined with numbered pedestals.\")\n    library = Room(\"Scriptorium of Algorithms\", \"Ancient parchment scrolls describing binary trees rest on lecterns.\")\n    boss_room = Room(\"Recursion Sanctum\", \"A glowing purple chamber where reality loops back on itself.\")\n    \n    entrance.link_exit(\"north\", hallway)\n    hallway.link_exit(\"south\", entrance)\n    hallway.link_exit(\"east\", library)\n    hallway.link_exit(\"north\", boss_room)\n    library.link_exit(\"west\", hallway)\n    boss_room.link_exit(\"south\", hallway)\n    \n    entrance.items.append(\"Rusty Dagger\")\n    library.items.append(\"Elixir of Mana\")\n    boss_room.enemy = \"Stack Overflow Beast\"\n    boss_room.enemy_hp = 50\n    \n    return entrance\n\n\nif __name__ == \"__main__\":\n    hero = Player(\"Ada\")\n    current_room = build_world()\n    \n    print(\"=\" * 50)\n    print(f\"⚔️ Welcome {hero.name} to The Dungeon of Recursion ⚔️\")\n    print(\"=\" * 50)\n    print(f\"Location: {current_room.name}\")\n    print(f\"Details:  {current_room.description}\")\n    print(f\"Items:    {current_room.items}\")\n    print(f\"Exits:    {list(current_room.exits.keys())}\")\n",
+    "lines": 67,
+    "imports": [
+      "typing",
+      "random"
+    ],
+    "functions": [
+      "build_world"
+    ],
+    "classes": [
+      "Player",
+      "Room"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "games",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-access_log_analyzer-44",
+    "name": "Access Log Analyzer",
+    "filename": "access_log_analyzer.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/04_file_utilities/access_log_analyzer.py",
+    "category": "File Utilities",
+    "description": "Web Server Access Log Analyzer (Combined Log Format) Extracts IPs, response codes, bandwidth, and identifies suspicious 4xx/5xx patterns.",
+    "code": "\"\"\"\nWeb Server Access Log Analyzer (Combined Log Format)\nExtracts IPs, response codes, bandwidth, and identifies suspicious 4xx/5xx patterns.\n\"\"\"\n\nimport re\nfrom collections import Counter\nfrom typing import Dict, Any, List\n\nLOG_PATTERN = re.compile(\n    r'(?P<ip>[\\d\\.]+)\\s+-\\s+-\\s+\\[(?P<time>[^\\]]+)\\]\\s+'\n    r'\"(?P<method>[A-Z]+)\\s+(?P<path>[^\\s]+)\\s+HTTP/[\\d\\.]+\"\\s+'\n    r'(?P<status>\\d{3})\\s+(?P<bytes>\\d+|-)'\n)\n\ndef analyze_logs(log_content: str) -> Dict[str, Any]:\n    \"\"\"Parses multi-line log string and computes traffic aggregations.\"\"\"\n    total_requests = 0\n    total_bytes = 0\n    status_counter = Counter()\n    ip_counter = Counter()\n    endpoint_counter = Counter()\n    \n    for line in log_content.strip().splitlines():\n        line = line.strip()\n        if not line:\n            continue\n            \n        match = LOG_PATTERN.match(line)\n        if match:\n            total_requests += 1\n            data = match.groupdict()\n            \n            ip = data[\"ip\"]\n            status = int(data[\"status\"])\n            path = data[\"path\"]\n            raw_bytes = data[\"bytes\"]\n            byte_count = int(raw_bytes) if raw_bytes != \"-\" else 0\n            \n            total_bytes += byte_count\n            status_counter[status] += 1\n            ip_counter[ip] += 1\n            endpoint_counter[path] += 1\n            \n    # Calculate error rates\n    errors_4xx = sum(count for code, count in status_counter.items() if 400 <= code < 500)\n    errors_5xx = sum(count for code, count in status_counter.items() if 500 <= code < 600)\n    \n    return {\n        \"total_requests\": total_requests,\n        \"total_bandwidth_mb\": round(total_bytes / (1024 * 1024), 3),\n        \"status_distribution\": dict(status_counter),\n        \"error_rates\": {\n            \"client_4xx\": errors_4xx,\n            \"server_5xx\": errors_5xx,\n            \"error_percentage\": round(((errors_4xx + errors_5xx) / max(total_requests, 1)) * 100, 2),\n        },\n        \"top_ips\": ip_counter.most_common(5),\n        \"top_endpoints\": endpoint_counter.most_common(5),\n    }\n\n\nif __name__ == \"__main__\":\n    sample_logs = \"\"\"192.168.1.10 - - [30/Oct/2026:14:02:11] \"GET /api/v1/users HTTP/1.1\" 200 4520\n192.168.1.15 - - [30/Oct/2026:14:02:12] \"POST /api/v1/login HTTP/1.1\" 200 890\n10.0.0.42 - - [30/Oct/2026:14:02:15] \"GET /admin/dashboard HTTP/1.1\" 403 320\n192.168.1.10 - - [30/Oct/2026:14:02:18] \"GET /images/logo.png HTTP/1.1\" 200 152000\n10.0.0.42 - - [30/Oct/2026:14:02:22] \"GET /non-existent-page HTTP/1.1\" 404 180\"\"\"\n\n    report = analyze_logs(sample_logs)\n    print(\"=\" * 48)\n    print(\"Access Log Executive Report\")\n    print(\"=\" * 48)\n    print(f\"Total Requests: {report['total_requests']}\")\n    print(f\"Status Codes:   {report['status_distribution']}\")\n    print(f\"Top Endpoints:  {report['top_endpoints']}\")\n",
+    "lines": 77,
+    "imports": [
+      "re",
+      "collections",
+      "typing"
+    ],
+    "functions": [
+      "analyze_logs"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "file-utilities",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": true
+  },
+  {
+    "id": "vibecode-batch_file_renamer-45",
+    "name": "Batch File Renamer",
+    "filename": "batch_file_renamer.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/04_file_utilities/batch_file_renamer.py",
+    "category": "File Utilities",
+    "description": "Batch File Renamer with Regular Expressions & Dry-Run Preview Safely renames collections of files using patterns, sequence numbers, and dates.",
+    "code": "\"\"\"\nBatch File Renamer with Regular Expressions & Dry-Run Preview\nSafely renames collections of files using patterns, sequence numbers, and dates.\n\"\"\"\n\nimport os\nimport re\nfrom pathlib import Path\nfrom typing import List, Tuple, Dict, Any\n\nclass BatchRenamer:\n    \"\"\"Manages safe batch file renaming operations.\"\"\"\n    \n    def __init__(self, directory: str, dry_run: bool = True) -> None:\n        self.directory: Path = Path(directory)\n        self.dry_run: bool = dry_run\n        self.history: List[Dict[str, Any]] = []\n        \n    def preview_rename(\n        self,\n        pattern: str,\n        replacement: str,\n        prefix: str = \"\",\n        zero_pad: int = 3,\n        start_idx: int = 1\n    ) -> List[Tuple[str, str]]:\n        \"\"\"\n        Generates plan mapping (old_filename, new_filename) without touching disk.\n        \"\"\"\n        if not self.directory.exists() or not self.directory.is_dir():\n            raise FileNotFoundError(f\"Directory '{self.directory}' not found.\")\n            \n        plan: List[Tuple[str, str]] = []\n        regex = re.compile(pattern)\n        idx = start_idx\n        \n        # Sort files to ensure deterministic numbering\n        entries = sorted([f for f in self.directory.iterdir() if f.is_file()])\n        \n        for file_path in entries:\n            old_name = file_path.name\n            stem = file_path.stem\n            ext = file_path.suffix\n            \n            if regex.search(stem):\n                # Apply regex substitution\n                new_stem = regex.sub(replacement, stem)\n                \n                # Apply numbering if zero_pad > 0\n                if zero_pad > 0:\n                    num_str = str(idx).zfill(zero_pad)\n                    new_name = f\"{prefix}{new_stem}_{num_str}{ext}\"\n                    idx += 1\n                else:\n                    new_name = f\"{prefix}{new_stem}{ext}\"\n                    \n                plan.append((old_name, new_name))\n                \n        return plan\n        \n    def apply_rename(self, plan: List[Tuple[str, str]]) -> int:\n        \"\"\"Executes renaming operations if dry_run is False.\"\"\"\n        success_count = 0\n        for old_name, new_name in plan:\n            src = self.directory / old_name\n            dst = self.directory / new_name\n            \n            if self.dry_run:\n                print(f\"[DRY-RUN] Would rename: '{old_name}' -> '{new_name}'\")\n            else:\n                if dst.exists():\n                    print(f\"⚠️ Skipping '{old_name}': Destination '{new_name}' already exists.\")\n                    continue\n                src.rename(dst)\n                success_count += 1\n                self.history.append({\"src\": str(src), \"dst\": str(dst)})\n                print(f\"✅ Renamed: '{old_name}' -> '{new_name}'\")\n                \n        return success_count\n\n\nif __name__ == \"__main__\":\n    print(\"=\" * 54)\n    print(\"Batch File Renamer Demo (Dry-Run Mode)\")\n    print(\"=\" * 54)\n    # Mock usage demonstration\n    renamer = BatchRenamer(directory=\".\", dry_run=True)\n    sample_files = [\"photo 001.JPG\", \"photo 002.JPG\", \"vacation draft.png\"]\n    print(\"Simulated Target Files:\")\n    for f in sample_files:\n        print(f\" - {f}\")\n        \n    print(\"\\nProposed Pattern: replace spaces with '_' and prefix 'img_'\")\n",
+    "lines": 94,
+    "imports": [
+      "os",
+      "re",
+      "pathlib",
+      "typing"
+    ],
+    "functions": [],
+    "classes": [
+      "BatchRenamer"
+    ],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "file-utilities",
+      "oop",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-csv_to_json_pipeline-46",
+    "name": "Csv To Json Pipeline",
+    "filename": "csv_to_json_pipeline.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/04_file_utilities/csv_to_json_pipeline.py",
+    "category": "File Utilities",
+    "description": "CSV to JSON ETL Pipeline with Automatic Type Inference Cleans rows, converts types, and outputs structured, validated JSON.",
+    "code": "\"\"\"\nCSV to JSON ETL Pipeline with Automatic Type Inference\nCleans rows, converts types, and outputs structured, validated JSON.\n\"\"\"\n\nimport csv\nimport json\nimport io\nfrom typing import Any, Dict, List, Union\n\ndef infer_value(raw: str) -> Union[int, float, bool, None, str]:\n    \"\"\"Converts a raw CSV string to its appropriate Python native type.\"\"\"\n    val = raw.strip()\n    if val == \"\" or val.lower() in (\"null\", \"none\", \"nan\", \"na\"):\n        return None\n    if val.lower() in (\"true\", \"yes\", \"1\"):\n        return True\n    if val.lower() in (\"false\", \"no\", \"0\"):\n        return False\n        \n    # Attempt Integer\n    try:\n        return int(val)\n    except ValueError:\n        pass\n        \n    # Attempt Float\n    try:\n        return float(val)\n    except ValueError:\n        pass\n        \n    return val\n\ndef convert_csv_to_json(csv_text: str, indent: int = 2) -> Tuple[str, Dict[str, Any]]:\n    \"\"\"\n    Parses CSV string, converts records, and provides summary metrics.\n    \"\"\"\n    f = io.StringIO(csv_text.strip())\n    reader = csv.DictReader(f)\n    \n    records: List[Dict[str, Any]] = []\n    col_counts: Dict[str, int] = {}\n    \n    for row in reader:\n        cleaned_row = {}\n        for key, val in row.items():\n            clean_key = key.strip().lower().replace(\" \", \"_\")\n            typed_val = infer_value(val)\n            cleaned_row[clean_key] = typed_val\n            \n            if typed_val is not None:\n                col_counts[clean_key] = col_counts.get(clean_key, 0) + 1\n                \n        records.append(cleaned_row)\n        \n    json_output = json.dumps(records, indent=indent)\n    stats = {\n        \"total_records\": len(records),\n        \"columns\": list(col_counts.keys()),\n        \"non_null_field_counts\": col_counts\n    }\n    return json_output, stats\n\n\nif __name__ == \"__main__\":\n    sample_csv = \"\"\"name, age, is_active, salary, department\nAlice, 29, true, 85000.50, Engineering\nBob, 34, false, 92000.00, Design\nCharlie, 22, true, 65000.00, Marketing\nDiana, , true, null, Engineering\"\"\"\n\n    print(\"=\" * 52)\n    print(\"CSV to JSON Conversion Pipeline\")\n    print(\"=\" * 52)\n    json_res, summary = convert_csv_to_json(sample_csv)\n    print(\"Normalized JSON Output:\")\n    print(json_res)\n    print(f\"\\nPipeline Metrics: {summary}\")\n",
+    "lines": 80,
+    "imports": [
+      "csv",
+      "json",
+      "io",
+      "typing"
+    ],
+    "functions": [
+      "infer_value",
+      "convert_csv_to_json"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "file-utilities",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-directory_tree_visualizer-47",
+    "name": "Directory Tree Visualizer",
+    "filename": "directory_tree_visualizer.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/04_file_utilities/directory_tree_visualizer.py",
+    "category": "File Utilities",
+    "description": "Directory Tree Visualizer (ASCII Tree Generator) Traverses nested folder trees and prints formatted branch diagrams.",
+    "code": "\"\"\"\nDirectory Tree Visualizer (ASCII Tree Generator)\nTraverses nested folder trees and prints formatted branch diagrams.\n\"\"\"\n\nimport os\nfrom pathlib import Path\nfrom typing import List\n\ndef format_size(bytes_size: int) -> str:\n    \"\"\"Converts raw bytes into human readable format (KB, MB).\"\"\"\n    for unit in ['B', 'KB', 'MB', 'GB']:\n        if bytes_size < 1024:\n            return f\"{bytes_size:.1f} {unit}\"\n        bytes_size /= 1024\n    return f\"{bytes_size:.1f} TB\"\n\ndef generate_tree(\n    dir_path: Path,\n    prefix: str = \"\",\n    max_depth: int = 3,\n    current_depth: int = 0\n) -> List[str]:\n    \"\"\"\n    Recursively builds ASCII lines for the directory tree.\n    \"\"\"\n    lines: List[str] = []\n    if current_depth > max_depth:\n        return lines\n        \n    try:\n        entries = sorted(\n            [e for e in dir_path.iterdir() if not e.name.startswith('.')],\n            key=lambda e: (not e.is_dir(), e.name.lower())\n        )\n    except (PermissionError, OSError):\n        return [f\"{prefix}└── [Permission Denied]\"]\n        \n    total_entries = len(entries)\n    for index, entry in enumerate(entries):\n        is_last = (index == total_entries - 1)\n        connector = \"└── \" if is_last else \"├── \"\n        \n        if entry.is_dir():\n            lines.append(f\"{prefix}{connector}📁 {entry.name}/\")\n            extension = \"    \" if is_last else \"│   \"\n            lines.extend(generate_tree(entry, prefix + extension, max_depth, current_depth + 1))\n        else:\n            try:\n                size_str = format_size(entry.stat().st_size)\n            except OSError:\n                size_str = \"unknown\"\n            lines.append(f\"{prefix}{connector}📄 {entry.name} ({size_str})\")\n            \n    return lines\n\n\nif __name__ == \"__main__\":\n    print(\"=\" * 48)\n    print(\"Project Directory Structure Tree\")\n    print(\"=\" * 48)\n    sample_root = Path(\".\")\n    print(f\"📁 {sample_root.resolve().name}/\")\n    tree_lines = generate_tree(sample_root, max_depth=2)\n    for line in tree_lines[:15]:\n        print(line)\n",
+    "lines": 67,
+    "imports": [
+      "os",
+      "pathlib",
+      "typing"
+    ],
+    "functions": [
+      "format_size",
+      "generate_tree"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "file-utilities",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "vibecode-duplicate_file_finder-48",
+    "name": "Duplicate File Finder",
+    "filename": "duplicate_file_finder.py",
+    "repo": "Vibecode",
+    "relativePath": "Vibecode/04_file_utilities/duplicate_file_finder.py",
+    "category": "File Utilities",
+    "description": "Duplicate File Finder using Chunked SHA-256 Hashes Finds identical files efficiently via two-tiered size and hash grouping.",
+    "code": "\"\"\"\nDuplicate File Finder using Chunked SHA-256 Hashes\nFinds identical files efficiently via two-tiered size and hash grouping.\n\"\"\"\n\nimport os\nimport hashlib\nfrom pathlib import Path\nfrom typing import Dict, List, Tuple\n\ndef get_file_sha256(filepath: Path, chunk_size: int = 65536) -> str:\n    \"\"\"Computes SHA-256 hash by reading in 64KB chunks to prevent RAM overflow.\"\"\"\n    sha = hashlib.sha256()\n    with open(filepath, \"rb\") as f:\n        while chunk := f.read(chunk_size):\n            sha.update(chunk)\n    return sha.hexdigest()\n\ndef find_duplicates(root_dir: str) -> Dict[str, List[Path]]:\n    \"\"\"\n    Scans directory and returns mapping of {hash: [list_of_duplicate_paths]}.\n    \"\"\"\n    size_map: Dict[int, List[Path]] = {}\n    duplicates: Dict[str, List[Path]] = {}\n    \n    path = Path(root_dir)\n    if not path.exists():\n        raise FileNotFoundError(f\"Path '{root_dir}' does not exist.\")\n        \n    # Phase 1: Group by file size (instant filter)\n    for root, _, files in os.walk(path):\n        for fname in files:\n            file_path = Path(root) / fname\n            try:\n                size = file_path.stat().st_size\n                # Skip 0-byte empty files\n                if size > 0:\n                    size_map.setdefault(size, []).append(file_path)\n            except (OSError, PermissionError):\n                continue\n                \n    # Phase 2: Compute cryptographic hash only for size collisions\n    for size, paths in size_map.items():\n        if len(paths) > 1:\n            hash_map: Dict[str, List[Path]] = {}\n            for p in paths:\n                try:\n                    file_hash = get_file_sha256(p)\n                    hash_map.setdefault(file_hash, []).append(p)\n                except (OSError, PermissionError):\n                    continue\n                    \n            for f_hash, dup_paths in hash_map.items():\n                if len(dup_paths) > 1:\n                    duplicates[f_hash] = dup_paths\n                    \n    return duplicates\n\n\nif __name__ == \"__main__\":\n    print(\"=\" * 52)\n    print(\"SHA-256 Duplicate File Finder\")\n    print(\"=\" * 52)\n    print(\"Two-phase algorithm:\")\n    print(\"1. Stat size grouping: eliminate files with unique byte sizes.\")\n    print(\"2. SHA-256 chunked hashing: confirm true duplicate contents.\")\n",
+    "lines": 67,
+    "imports": [
+      "os",
+      "hashlib",
+      "pathlib",
+      "typing"
+    ],
+    "functions": [
+      "get_file_sha256",
+      "find_duplicates"
+    ],
+    "classes": [],
+    "hasInput": false,
+    "runnableInBrowser": true,
+    "tags": [
+      "file-utilities",
+      "stdlib",
+      "vibecode"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-calculator",
+    "name": "Calculator",
+    "filename": "calculator.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/calculator.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Interactive arithmetic calculator supporting +, -, *, /, //, and %.",
+    "code": "def calculator():\n    print(\"\\n--- Calculator ---\")\n    a = float(input(\"First number: \"))\n    op = input(\"Operation (+ - * / // %): \")\n    b = float(input(\"Second number: \"))\n\n    ops = {\n        \"+\": a + b,\n        \"-\": a - b,\n        \"*\": a * b,\n        \"/\": a / b,\n        \"//\": a // b,\n        \"%\": a % b\n    }\n\n    print(f\"{a} {op} {b} = {ops.get(op, 'Invalid operator')}\")\n\nif __name__ == \"__main__\":\n    calculator()\n",
+    "lines": 20,
+    "imports": [],
+    "functions": [
+      "calculator"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-number_sorter",
+    "name": "Number Sorter",
+    "filename": "number_sorter.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/number_sorter.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Parses space-separated integers and outputs them sorted.",
+    "code": "def number_sorter():\n    print(\"\\n--- Number Sorter ---\")\n    nums = input(\"Enter numbers separated by spaces: \").split()\n    nums = [int(n) for n in nums]\n    print(\"Sorted:\", sorted(nums))\n\nif __name__ == \"__main__\":\n    number_sorter()\n",
+    "lines": 9,
+    "imports": [],
+    "functions": [
+      "number_sorter"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-password_system",
+    "name": "Password System",
+    "filename": "password_system.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/password_system.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Generates or accepts a password, hashes it with SHA-256, and verifies login.",
+    "code": "import hashlib\nimport random\nimport string\n\ndef hash_pw(password):\n    return hashlib.sha256(password.encode()).hexdigest()\n\ndef generate_pw(length=8):\n    chars = string.ascii_letters + string.digits + \"!@#$*\"\n    return ''.join(random.choice(chars) for _ in range(length))\n\ndef create_password():\n    print(\"1. Create your own password\")\n    print(\"2. Generate a password\")\n    choice = input(\"Choose: \")\n\n    if choice == \"1\":\n        return input(\"Enter your password: \")\n\n    if choice == \"2\":\n        try:\n            length = int(input(\"Password length (default 8): \"))\n        except:\n            length = 8\n        pw = generate_pw(length)\n        print(\"Generated password:\", pw)\n        return pw\n\n    print(\"Invalid choice.\")\n    return create_password()\n\ndef password_system():\n    print(\"\\n--- Password System ---\")\n    stored = hash_pw(create_password())\n\n    attempt = input(\"Enter your password: \")\n    if hash_pw(attempt) == stored:\n        print(\"Access Granted\")\n    else:\n        print(\"Access Denied\")\n\nif __name__ == \"__main__\":\n    password_system()\n",
+    "lines": 44,
+    "imports": [
+      "hashlib",
+      "random",
+      "string"
+    ],
+    "functions": [
+      "hash_pw",
+      "generate_pw",
+      "create_password",
+      "password_system"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "python_projrcts-project1-23",
+    "name": "Project1",
+    "filename": "Project1.py",
+    "repo": "Python_projrcts",
+    "relativePath": "Python_projrcts/Project1/Project1.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Project1 — includes hash_pw, generate_pw, verify_login, create_password(); uses random, string, hashlib.",
+    "code": "import random\nimport string\nimport hashlib\n\n# Takes a string and returns a hex digest sha256 \ndef hash_pw(password):\n    # takes password\n    hashed = hashlib.sha256(password.encode()).hexdigest() \n    # hashlib.sha256() to create hash\n    return hashed # returns hex digest\n\n# Generate and return a random password \ndef generate_pw(length):\n    pw_chars = []\n    all_chars = string.ascii_letters + string.digits + \"!\" + \"@\" + \"#\"+\"$\" + \"*\"\n    for i in range(length):\n        pw_chars.append(random.choice(all_chars))\n    return ''.join(pw_chars)\n\n# Takes a hashed password, asks user for a password, hases it and checks it against the given password\ndef verify_login(stored_password):\n    given_password = input(\"Enter your password: \") \n    given_password = hash_pw(given_password)\n    if given_password == stored_password: \n        print(\"Access Granted\")\n    else: \n        print(\"Access Denied\")\n        select = input(\"Forgot/Reset password? Y or N: \")\n        if select == \"Y\": \n            secure_password = store_password(create_password())\n        else:\n            exit()\n\n# Function to prompt user to create or generate a password at a given length.\ndef create_password():\n    print(\"Would you like to:\")\n    print(\"1. Create your own password\")\n    print(\"2. Generate one for you\")\n    option = int(input(\"Make a selection: \")) \n    if option == 1: \n        password = input(\"Type your password: \")\n        return password \n    elif option == 2: \n        try: length = int(input(\"How many characters would you like your password to be? Dont enter anything for defult: \"))\n        except: length = 8\n        password = generate_pw(length)\n        print(f\"Here is the one time to show the password: {password}\")\n        return password\n    else:\n        print(\"Invalid Entry\")\n    \n  \n\ndef store_password(password):\n    secure_password = hash_pw(password)\n    return secure_password\n\n\n\n\ndef access_page():\n    print(\"*\"*50)\n    print(\"User Log In Screen\")\n    print(\"*\"*50)\n    print(\"Lets gather some information for the program...\")\n    Name = input(\"What is your name?: \")\n    print(f\"Hello {Name}\")\n    secure_password = store_password(create_password())\n    verify_login(secure_password)\n    print(\"\\n\")\n    return Name \n\ndef tip_calculator():\n    print(\" \")\n    print(\"Tip Calculator\")\n    try:\n        meal_price = float(input(\"What is the price of the meal? \"))\n    except:\n        print(\"Invalid\")\n        meal_price = float(input(\"What is the price of the meal? \"))\n\n    try:\n        tax_rate = float(input(\"What is the tax rate? \"))\n        if tax_rate > 1:\n            tax_rate = tax_rate / 100\n    except:\n        print(\"Invalid\")\n        tax_rate = float(input(\"What is the tax rate? \"))\n\n    try:\n        discount_percent = float(input(\"What is the discount percentage? \"))\n        if discount_percent >1:\n            discount_percent = discount_percent / 100\n    except:\n        print(\"Invalid\")\n        discount_percent = float(input(\"What is the discount percentage? \"))\n\n    try:\n        tip_percent = float(input(\"What is the tip percentage? \"))\n        if tip_percent > 1:\n            tip_percent = tip_percent /100\n    except:\n        print(\"Invalid\")\n        tip_percent = float(input(\"What is the tip percentage? \"))\n\n\n\n    def calculate_tip (meal , tax, tip, dis):\n        tax = meal * tax\n        tip = meal * tip\n        dis = (meal + tax) * dis\n        total = meal + tax - dis + tip \n        print(\n            f\"Subtotal: ${meal:.2f}\",\n            f\"Tax: ${tax:.2f}\",\n            f\"Discount: ${dis:.2f}\",\n            f\"Tip: ${tip:.2f}\",\n            f\"Total: ${total:.2f}\",\n            sep=\"   \"\n            )\n\n    calculate_tip(meal_price, tax_rate, tip_percent, discount_percent)\n\ndef word_repeat():\n    print(\" \")\n    print(\"Word Repeater\")\n    word = input(\"What word would you like to repeat? \")\n    times = int(input(\"How many times would you like to repeat it? \"))\n\n    banner = \" | \".join([word] * times) + \"🎉\"\n    print(banner)\n\ndef number_sort():\n    return 0\n\n\ndef calc ():\n    print(\" \")\n    print(\"Calculator\")\n    first = float(input(\"What is the first number? \"))\n    sym = input(\"what is the math operation? +, -, *, /, // (largest posible division), or % (Modulo (remainder after division))\")\n    second = float(input(\"What is the second number? \"))\n\n    def calculate(a, b, c):\n        if b == \"+\":\n            return a + c\n        if b == \"-\":\n            return a- c\n        if b == \"*\":\n            return a * c\n        if b == \"/\":\n            return a / c\n        if b == \"//\":\n            return a // c\n        if b == \"%\":\n            return a % c\n\n    result = calculate(first, sym, second)\n\n    print(f\"{first}{sym}{second} = {result}\")\ndef task_list():\n    print(\"\\nWelcome to TASK LIST!\\n\")\n    tasks = []\n\n    def create_task(task_list):\n        title = input(\"What is the task title?\")\n        task = {\n        'title': title,\n        'done' : False\n           }\n        task_list.append(task)\n\n    def show_list(task_list):\n        if not task_list:\n            print(\"No Tasks!\")\n        else:\n            print(\"\\nTask List:\")\n            for idx, task in enumerate(task_list, 1):\n                status = \"✓\" if task['done'] else \"✗\"\n                print(f\"{idx}, {task['title']} [{status}]\")\n\n\n    def complete_task(task_list):\n        show_list(task_list)\n        index = int(input(\"What item would you like to mark completed? \"))\n        if 1 <= index <= len(task_list):\n            task_list[index -1]['done']= True\n        else :\n            print(\"That is not a valid task number\")\n\n\n    def menuL():\n        while True:\n            print(\"\\nList Menu:\\n1: Add Task\\n2: Complete Task\\n3: List Tasks\\n4: Exit\")\n            selection = input(\"Make a selection: \")\n            if selection == \"1\": # Add Task\n                create_task(tasks)\n                continue\n            elif selection == \"2\": # Complete Task\n                complete_task(tasks)\n                continue\n            elif selection == \"3\": # List Task\n                show_list(tasks)\n                continue\n            elif selection == \"4\": # Exit\n                break\n            else:\n                print(\"Invalid selection.\")\n    menuL()\n\ndef year_check():\n    try:\n        age = int(input(\"What is your age? \"))\n        print(f\"Your age next year will be: {age + 1}\")\n    except:\n        print(\"Invalid\")\n\ndef backwords():\n    word = input(\"What word would you like to reverse?: \")\n    flip = word[::-1]\n    print(\"Flipped:\",flip)\n\ndef scramble():\n    word = input(\"In sert a word to scramble: \")\n    \ndef number_sort():\n    numbers = input(\"Enter numbers separated by spaces: \")\n    lnumbers = numbers.split()\n    nums = []\n    for lnumber in lnumbers:\n        nums.append(lnumber)\n        int(lnumber)\n    num_sort = sorted(nums)\n    print(num_sort)\n\n    scores = [10, 40, 25, 40]\n\n  \ndef closing():\n        print(\"~\"*44)\n        print(\"Thank you for trying this out! \")\n        print(\"Xavier Harris 2026 Python Portfolio\")\n        print(\"~\"*44)\n        \n\n\ndef header(Name):\n    print(\"~\"*44)\n    print(\" \"*10 + f\"Welcome {Name} to my portfolio!\")\n    print(\"~\"*44)\n    print(f\"These are the basic programs I have created. Make a selection and let's have some fun!\")\n    print(\"~\"*44)\n    print(\"1. Tip calculator (Use to figure out your tip and totals)\")\n    print(\"2. Word repeater (Repeats given word given times fallowed by a little celebration!)\")\n    print(\"3. Calculation (A calculator showing some basic computer math)\")\n    print(\"4. Task List (Crate and manage a list of tasks)\")\n    print(\"0. to Exit\")\n\n\ndef menu(Name):\n    while True:  \n        header(Name)\n        selection = int(input(\"What program would you like to try out?: \"))\n        if selection == 1:\n            tip_calculator()\n            print(\"Returning to Menu\"+\".\"*6)\n        elif selection == 2:\n            word_repeat()\n            print(\"Returning to Menu\"+\".\"*6)\n        elif selection == 3:\n            calc()\n            print(\"Returning to Menu\"+\".\"*6)\n        elif selection == 4:\n            task_list()\n            print(\"Returning to Menu\"+\".\"*6)\n        elif selection == 0:\n            break\n        else:\n            print(\"Invalid entry\")\n        print(\" \")\n    closing()\n\n \nmenu(access_page())",
+    "lines": 284,
+    "imports": [
+      "random",
+      "string",
+      "hashlib"
+    ],
+    "functions": [
+      "hash_pw",
+      "generate_pw",
+      "verify_login",
+      "create_password",
+      "store_password",
+      "access_page",
+      "tip_calculator",
+      "word_repeat",
+      "number_sort",
+      "calc",
+      "task_list",
+      "year_check",
+      "backwords",
+      "scramble",
+      "number_sort",
+      "closing",
+      "header",
+      "menu"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "projects",
+      "interactive",
+      "stdlib"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-reverse_word",
+    "name": "Reverse Word",
+    "filename": "reverse_word.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/reverse_word.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Reverses any user-entered word using Python string slicing.",
+    "code": "def reverse_word():\n    print(\"\\n--- Reverse Word ---\")\n    word = input(\"Word to reverse: \")\n    print(\"Reversed:\", word[::-1])\n\nif __name__ == \"__main__\":\n    reverse_word()\n",
+    "lines": 8,
+    "imports": [],
+    "functions": [
+      "reverse_word"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-task_list",
+    "name": "Task List",
+    "filename": "task_list.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/task_list.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Interactive CLI to-do manager to add, complete, and view tasks.",
+    "code": "def task_list():\n    print(\"\\n--- Task List ---\")\n    tasks = []\n\n    def show():\n        if not tasks:\n            print(\"No tasks yet.\")\n        else:\n            for i, t in enumerate(tasks, 1):\n                status = \"✓\" if t[\"done\"] else \"✗\"\n                print(f\"{i}. {t['title']} [{status}]\")\n\n    while True:\n        print(\"\\n1. Add Task\\n2. Complete Task\\n3. Show Tasks\\n4. Exit\")\n        choice = input(\"Choose: \")\n\n        if choice == \"1\":\n            title = input(\"Task title: \")\n            tasks.append({\"title\": title, \"done\": False})\n\n        elif choice == \"2\":\n            show()\n            idx = int(input(\"Task number: \")) - 1\n            if 0 <= idx < len(tasks):\n                tasks[idx][\"done\"] = True\n\n        elif choice == \"3\":\n            show()\n\n        elif choice == \"4\":\n            break\n\nif __name__ == \"__main__\":\n    task_list()\n",
+    "lines": 35,
+    "imports": [],
+    "functions": [
+      "task_list"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-tip_calculator",
+    "name": "Tip Calculator",
+    "filename": "tip_calculator.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/tip_calculator.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Calculates meal subtotal, tax, discount, tip, and final total.",
+    "code": "def tip_calculator():\n    print(\"\\n--- Tip Calculator ---\")\n\n    def get_float(prompt):\n        while True:\n            try:\n                value = float(input(prompt))\n                return value / 100 if value > 1 else value\n            except:\n                print(\"Invalid input.\")\n\n    meal = get_float(\"Meal price: \") * 100  # undo % conversion\n    tax = get_float(\"Tax rate (% or decimal): \")\n    discount = get_float(\"Discount (% or decimal): \")\n    tip = get_float(\"Tip (% or decimal): \")\n\n    tax_amount = meal * tax\n    discount_amount = (meal + tax_amount) * discount\n    tip_amount = meal * tip\n    total = meal + tax_amount - discount_amount + tip_amount\n\n    print(f\"Subtotal: ${meal:.2f}\")\n    print(f\"Tax: ${tax_amount:.2f}\")\n    print(f\"Discount: ${discount_amount:.2f}\")\n    print(f\"Tip: ${tip_amount:.2f}\")\n    print(f\"Total: ${total:.2f}\")\n\nif __name__ == \"__main__\":\n    tip_calculator()\n",
+    "lines": 30,
+    "imports": [],
+    "functions": [
+      "tip_calculator"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-unique_word_sorter",
+    "name": "Unique Word Sorter",
+    "filename": "unique_word_sorter.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/unique_word_sorter.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Extracts and alphabetically sorts unique words from a sentence.",
+    "code": "def unique_word_sorter():\n    print(\"\\n--- Unique Word Sorter ---\")\n    punct = \".,!?\"\n    sentence = input(\"Enter a sentence: \").lower()\n    words = [w.strip(punct) for w in sentence.split()]\n    unique = sorted(set(words))\n\n    print(\"Unique words:\")\n    for w in unique:\n        print(w)\n    print(\"Total:\", len(unique))\n\nif __name__ == \"__main__\":\n    unique_word_sorter()\n",
+    "lines": 15,
+    "imports": [],
+    "functions": [
+      "unique_word_sorter"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-word_repeater",
+    "name": "Word Repeater",
+    "filename": "word_repeater.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/word_repeater.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Repeats a word N times with a formatted separator.",
+    "code": "def word_repeater():\n    print(\"\\n--- Word Repeater ---\")\n    word = input(\"Word to repeat: \")\n    times = int(input(\"How many times? \"))\n    print(\" | \".join([word] * times) + \" 🎉\")\n\nif __name__ == \"__main__\":\n    word_repeater()\n",
+    "lines": 9,
+    "imports": [],
+    "functions": [
+      "word_repeater"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  },
+  {
+    "id": "lwicd-year_check",
+    "name": "Year Check",
+    "filename": "year_check.py",
+    "repo": "Look_What_I_Can_Do",
+    "relativePath": "Python_projrcts/Look_What_I_Can_Do/programs/year_check.py",
+    "category": "CLI & Mini-Apps",
+    "description": "Reads user age and calculates age next year with input validation.",
+    "code": "def year_check():\n    print(\"\\n--- Year Check ---\")\n    try:\n        age = int(input(\"Your age: \"))\n        print(\"Next year you will be:\", age + 1)\n    except:\n        print(\"Invalid input.\")\n\nif __name__ == \"__main__\":\n    year_check()\n",
+    "lines": 11,
+    "imports": [],
+    "functions": [
+      "year_check"
+    ],
+    "classes": [],
+    "hasInput": true,
+    "runnableInBrowser": true,
+    "tags": [
+      "cli-mini-apps",
+      "interactive",
+      "look-what-i-can-do"
+    ],
+    "featured": false
+  }
+]
